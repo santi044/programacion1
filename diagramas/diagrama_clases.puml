@@ -1,0 +1,115 @@
+@startuml
+title SGA - Sistema de Gestión Académica (Universidad Libre)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class Persona {
+  - identificacion: str
+  - nombre: str
+  - email: str
+  + get_identificacion(): str
+  + set_identificacion(identificacion: str): void
+  + get_nombre(): str
+  + set_nombre(nombre: str): void
+  + get_email(): str
+  + set_email(email: str): void
+  + {abstract} mostrar_info(): str
+}
+
+class Estudiante {
+  - codigo: str
+  - programa: str
+  - promedio: float
+  + get_codigo(): str
+  + set_codigo(codigo: str): void
+  + get_programa(): str
+  + set_programa(programa: str): void
+  + get_promedio(): float
+  + set_promedio(promedio: float): void
+  + mostrar_info(): str
+}
+
+class Docente {
+  - especialidad: str
+  - titulo: str
+  - cursos: list
+  + get_especialidad(): str
+  + set_especialidad(especialidad: str): void
+  + get_titulo(): str
+  + set_titulo(titulo: str): void
+  + get_cursos(): list
+  + agregar_curso(curso: Curso): void
+  + mostrar_info(): str
+}
+
+class Curso {
+  - codigo: str
+  - nombre: str
+  - creditos: int
+  - cupo_maximo: int
+  - docente: Docente
+  + get_codigo(): str
+  + get_nombre(): str
+  + get_creditos(): int
+  + get_cupo_maximo(): int
+  + get_docente(): Docente
+  + asignar_docente(docente: Docente): void
+  + mostrar_info(): str
+}
+
+class Matricula {
+  - estudiante: Estudiante
+  - curso: Curso
+  - calificaciones: list
+  + get_estudiante(): Estudiante
+  + get_curso(): Curso
+  + get_calificaciones(): list
+  + agregar_calificacion(actividad: str, nota: float): void
+  + promedio(): float
+  + mostrar_info(): str
+}
+
+class Calificacion {
+  - actividad: str
+  - nota: float
+  + get_actividad(): str
+  + set_actividad(actividad: str): void
+  + get_nota(): float
+  + set_nota(nota: float): void
+  + mostrar_info(): str
+}
+
+class GestorEstudiantes {
+  - estudiantes: list
+  + registrar(estudiante: Estudiante): void
+  + buscar(codigo: str): Estudiante
+  + listar(): list
+}
+
+class GestorCursos {
+  - cursos: list
+  - matriculas: list
+  + registrar_curso(curso: Curso): void
+  + matricular(estudiante: Estudiante, curso: Curso): Matricula
+  + listar_cursos(): list
+}
+
+' Herencia
+Persona <|-- Estudiante
+Persona <|-- Docente
+
+' Asociación: 1 docente dicta muchos cursos
+Docente "1" -- "*" Curso : dicta >
+
+' Muchos a muchos Curso <-> Estudiante, a través de Matricula
+Estudiante "1" -- "*" Matricula : se matricula >
+Curso "1" -- "*" Matricula : recibe >
+
+' Composición: las calificaciones nacen y mueren con la matrícula
+Matricula "1" *-- "*" Calificacion : tiene
+
+' Agregación: los gestores agrupan objetos que existen sin ellos
+GestorEstudiantes "1" o-- "*" Estudiante
+GestorCursos "1" o-- "*" Curso
+GestorCursos "1" o-- "*" Matricula
+@enduml
