@@ -1,109 +1,37 @@
-from database.conexion import obtener_conexion
+"""GestorEstudiantes: AGREGA objetos Estudiante (agregación)."""
+from servicios.estudiante_repositorio import EstudianteRepositorio
 
 
 class GestorEstudiantes:
+    """Administra la lista de estudiantes y la mantiene sincronizada con MySQL."""
 
-    def agregar_estudiante(self, estudiante):
+    def __init__(self, repositorio=None):
+        self.__repositorio = repositorio or EstudianteRepositorio()
+        self.__estudiantes = self.__repositorio.listar_todos()
 
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
+    def registrar(self, estudiante):
+        self.__repositorio.guardar(estudiante)  # lanza ValueError si ya existe
+        self.__estudiantes.append(estudiante)
 
-        sql = """
-        INSERT INTO estudiantes
-        (
-            identificacion,
-            nombre,
-            email,
-            codigo,
-            programa,
-            promedio
-        )
-        VALUES (%s, %s, %s, %s, %s, %s)
-        """
+    def buscar(self, identificacion):
+        for estudiante in self.__estudiantes:
+            if estudiante.get_identificacion() == identificacion:
+                return estudiante
+        return None
 
-        valores = (
-            estudiante.get_identificacion(),
-            estudiante.get_nombre(),
-            estudiante.get_email(),
-            estudiante.get_codigo(),
-            estudiante.get_programa(),
-            estudiante.get_promedio()
-        )
+    def listar(self):
+        return list(self.__estudiantes)
 
-        cursor.execute(sql, valores)
+    def eliminar(self, identificacion):
+        estudiante = self.buscar(identificacion)
+        if estudiante is None:
+            raise ValueError("No existe un estudiante con esa identificación")
+        self.__repositorio.eliminar(identificacion)
+        self.__estudiantes.remove(estudiante)
 
-        conexion.commit()
-
-        cursor.close()
-        conexion.close()
-
-        print("✅ Estudiante guardado")
-    def listar_estudiantes(self):
-
-     conexion = obtener_conexion()
-     cursor = conexion.cursor()
-
-     sql = """
-        SELECT
-        identificacion,
-        nombre,
-        email,
-        codigo,
-        programa,
-        promedio
-     FROM estudiantes
-     """
-
-     cursor.execute(sql)
-
-     estudiantes = cursor.fetchall()
-
-     cursor.close()
-     conexion.close()
-
-     return estudiantes
-    def buscar_estudiante(self, codigo):
-
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
-
-        sql = """
-        SELECT *
-        FROM estudiantes
-        WHERE codigo = %s
-        """
-
-        cursor.execute(sql, (codigo, ))
-
-        estudiante = cursor.fetchone()
-
-        cursor.close()
-        conexion.close()
-
-        return estudiante
-    def actualizar_promedio(
-        self,
-        codigo,
-        nuevo_promedio
-    ):
-
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
-
-        sql = """
-        UPDATE estudiantes
-        SET promedio = %s
-        WHERE codigo = %s
-        """
-
-        cursor.execute(
-            sql,
-            (nuevo_promedio, codigo)
-        )
-
-        conexion.commit()
-
-        cursor.close()
-        conexion.close()
-
-        print("✅ Promedio actualizado")
+    def actualizar_promedio(self, identificacion, promedio):
+        estudiante = self.buscar(identificacion)
+        if estudiante is None:
+            raise ValueError("No existe un estudiante con esa identificación")
+        estudiante.set_promedio(promedio)  # valida 0.0 - 5.0
+        self.__repositorio.actualizar_promedio(identificacion, promedio)
