@@ -1,4 +1,5 @@
 """Repositorio de estudiantes: aquí vive todo el SQL de esa tabla."""
+
 from mysql.connector import IntegrityError
 
 from database.consultas import abrir_cursor
@@ -24,7 +25,9 @@ class EstudianteRepositorio:
             with abrir_cursor(confirmar=True) as cur:
                 cur.execute(sql, valores)
         except IntegrityError as error:
-            raise ValueError("Ya existe un estudiante con esa identificación") from error
+            raise ValueError(
+                "Ya existe un estudiante con esa identificación"
+            ) from error
 
     def buscar_por_id(self, id_est):
         sql = f"SELECT {COLUMNAS} FROM estudiantes WHERE id = %s"

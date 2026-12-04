@@ -1,4 +1,5 @@
 """Repositorio de matrículas y sus calificaciones."""
+
 from mysql.connector import IntegrityError
 
 from database.consultas import abrir_cursor

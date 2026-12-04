@@ -1,4 +1,5 @@
 """Menú principal del Sistema de Gestión Académica (SGA)."""
+
 from mysql.connector import Error as ErrorBD
 
 from modelos.docente import Docente
@@ -88,12 +89,15 @@ class ConsolaSGA:
         print("✅ Estudiante eliminado")
 
     def menu_estudiantes(self):
-        submenu("ESTUDIANTES", [
-            ("Registrar estudiante", self._registrar_estudiante),
-            ("Listar estudiantes", self._listar_estudiantes),
-            ("Buscar estudiante", self._buscar_estudiante),
-            ("Eliminar estudiante", self._eliminar_estudiante),
-        ])
+        submenu(
+            "ESTUDIANTES",
+            [
+                ("Registrar estudiante", self._registrar_estudiante),
+                ("Listar estudiantes", self._listar_estudiantes),
+                ("Buscar estudiante", self._buscar_estudiante),
+                ("Eliminar estudiante", self._eliminar_estudiante),
+            ],
+        )
 
     # ---------- docentes y cursos ----------
     def _registrar_docente(self):
@@ -130,13 +134,16 @@ class ConsolaSGA:
         mostrar_lista("Cursos", self.__cursos.listar_cursos())
 
     def menu_cursos(self):
-        submenu("CURSOS", [
-            ("Registrar docente", self._registrar_docente),
-            ("Listar docentes", self._listar_docentes),
-            ("Crear curso", self._crear_curso),
-            ("Asignar docente a curso", self._asignar_docente),
-            ("Listar cursos", self._listar_cursos),
-        ])
+        submenu(
+            "CURSOS",
+            [
+                ("Registrar docente", self._registrar_docente),
+                ("Listar docentes", self._listar_docentes),
+                ("Crear curso", self._crear_curso),
+                ("Asignar docente a curso", self._asignar_docente),
+                ("Listar cursos", self._listar_cursos),
+            ],
+        )
 
     # ---------- matrículas ----------
     def _matricular(self):
@@ -161,11 +168,14 @@ class ConsolaSGA:
         print(matricula.mostrar_info() if matricula else "No existe esa matrícula")
 
     def menu_matriculas(self):
-        submenu("MATRÍCULAS", [
-            ("Matricular estudiante en curso", self._matricular),
-            ("Registrar calificación", self._registrar_nota),
-            ("Ver matrícula y promedio", self._ver_matricula),
-        ])
+        submenu(
+            "MATRÍCULAS",
+            [
+                ("Matricular estudiante en curso", self._matricular),
+                ("Registrar calificación", self._registrar_nota),
+                ("Ver matrícula y promedio", self._ver_matricula),
+            ],
+        )
 
     # ---------- reportes ----------
     def _reporte_estudiantes(self):
@@ -190,11 +200,14 @@ class ConsolaSGA:
         mostrar_lista("Cursos del docente", cursos)
 
     def menu_reportes(self):
-        submenu("REPORTES", [
-            ("Estudiantes y promedio general", self._reporte_estudiantes),
-            ("Estudiantes de un curso", self._reporte_curso),
-            ("Cursos de un docente", self._reporte_docente),
-        ])
+        submenu(
+            "REPORTES",
+            [
+                ("Estudiantes y promedio general", self._reporte_estudiantes),
+                ("Estudiantes de un curso", self._reporte_curso),
+                ("Cursos de un docente", self._reporte_docente),
+            ],
+        )
 
     # ---------- menú principal ----------
     def iniciar(self):

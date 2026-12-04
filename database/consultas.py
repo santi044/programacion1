@@ -1,4 +1,5 @@
 """Utilidad para ejecutar SQL con commit/rollback y cierre automático."""
+
 from contextlib import contextmanager
 
 from database.conexion import obtener_conexion

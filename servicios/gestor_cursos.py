@@ -1,4 +1,5 @@
 """GestorCursos: administra cursos y matrículas (agrega Curso y Matricula)."""
+
 from modelos.curso import Curso
 from modelos.matricula import Matricula
 from servicios.curso_repositorio import CursoRepositorio
@@ -76,7 +77,10 @@ class GestorCursos:
         curso = self.buscar_curso(codigo_curso)
         if curso is None:
             raise ValueError("No existe un curso con ese código")
-        if self.__repo_cursos.contar_matriculados(codigo_curso) >= curso.get_cupo_maximo():
+        if (
+            self.__repo_cursos.contar_matriculados(codigo_curso)
+            >= curso.get_cupo_maximo()
+        ):
             raise ValueError("El curso no tiene cupos disponibles")
         matricula = Matricula(estudiante, curso)
         self.__repo_matriculas.guardar(matricula)  # ValueError si ya está matriculado
@@ -114,7 +118,9 @@ class GestorCursos:
             self.__estudiantes.actualizar_promedio(id_estudiante, general)
 
     def matriculas_de_curso(self, codigo_curso):
-        return [m for m in self.__matriculas if m.get_curso().get_codigo() == codigo_curso]
+        return [
+            m for m in self.__matriculas if m.get_curso().get_codigo() == codigo_curso
+        ]
 
     def matriculas_de_estudiante(self, id_estudiante):
         return [
